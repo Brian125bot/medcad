@@ -36,6 +36,7 @@
  */
 import type {
   AdherenceAnalyticsSummary,
+  DoseLogEntry,
   DoseLogMap,
   DoseStatus,
   Medication,
@@ -76,7 +77,13 @@ function earliestStreakScanStart(medications: Medication[], todayKey: string): s
 }
 
 /** One dose as analytics sees it: a scheduled slot or an orphan log. */
-interface CountedDose {
+export interface CountedDose {
+  /** `${dateKey}_${medicationId}_${slotId}`. */
+  key: string;
+  /** Slot time `HH:mm` (the logged snapshot's for orphans). */
+  time: string;
+  doseUnits: number;
+  log?: DoseLogEntry;
   label: TimeOfDayBlock;
   status: DoseStatus | 'pending';
   /** `null` when the medication no longer exists. */
@@ -102,7 +109,8 @@ function collectOrphanDoses(
     if (med && (!med.active || med.timeSlots.some((slot) => slot.id === log.slotId))) {
       continue;
     }
-    const dose: CountedDose = { label: log.slotSnapshot.label, status: log.status, medicationId: med ? med.id : null };
+    const { label, time, doseUnits } = log.slotSnapshot;
+    const dose: CountedDose = { key: log.key, label, time, doseUnits, log, status: log.status, medicationId: med ? med.id : null };
     const day = byDate.get(log.dateKey);
     if (day) {
       day.push(dose);
@@ -119,6 +127,35 @@ function earlierKey(a: string | null, b: string | null): string | null {
     return a ?? b;
   }
   return diffDaysBetweenKeys(a, b) < 0 ? b : a;
+}
+
+/**
+ * The doses analytics counts on any date: scheduled slots plus orphan logs
+ * (see the module comment). Shared with Insights so the calendar agrees with
+ * the percentages and streak. Pure function of its arguments.
+ */
+export function createCountedDoseReader(
+  medications: Medication[],
+  logs: DoseLogMap,
+  todayKey: string,
+): { dosesForDate: (dateKey: string) => CountedDose[]; orphanDateKeys: string[] } {
+  const orphansByDate = collectOrphanDoses(medications, logs, todayKey);
+  const dosesForDate = (dateKey: string): CountedDose[] => {
+    const scheduled = getScheduledDosesForDate(medications, logs, dateKey, todayKey).map(
+      (d): CountedDose => ({
+        key: d.key,
+        label: d.slot.label,
+        time: d.slot.time,
+        doseUnits: d.slot.doseUnits,
+        log: d.log,
+        status: d.effectiveStatus,
+        medicationId: d.medication.id,
+      }),
+    );
+    const orphans = orphansByDate.get(dateKey);
+    return orphans ? scheduled.concat(orphans) : scheduled;
+  };
+  return { dosesForDate, orphanDateKeys: [...orphansByDate.keys()] };
 }
 
 /**
@@ -150,14 +187,7 @@ export function computeAdherenceAnalytics(
     medCounter[med.id] = { taken: 0, total: 0 };
   }
 
-  const orphansByDate = collectOrphanDoses(medications, logs, todayKey);
-  const dosesForDate = (dKey: string): CountedDose[] => {
-    const scheduled = getScheduledDosesForDate(medications, logs, dKey, todayKey).map(
-      (d): CountedDose => ({ label: d.slot.label, status: d.effectiveStatus, medicationId: d.medication.id }),
-    );
-    const orphans = orphansByDate.get(dKey);
-    return orphans ? scheduled.concat(orphans) : scheduled;
-  };
+  const { dosesForDate, orphanDateKeys } = createCountedDoseReader(medications, logs, todayKey);
 
   // Evaluate past 30 days (including today for completed logs, or past 29 days + today)
   for (let offset = -29; offset <= 0; offset += 1) {
@@ -204,7 +234,7 @@ export function computeAdherenceAnalytics(
   // valid startDate (clipped to MAX_STREAK_LOOKBACK_DAYS) through todayKey.
   // Days before a medication's own start are simply unscheduled (skipped).
   let earliestOrphanKey: string | null = null;
-  for (const dKey of orphansByDate.keys()) {
+  for (const dKey of orphanDateKeys) {
     earliestOrphanKey = earlierKey(earliestOrphanKey, dKey);
   }
   const scanStart = earlierKey(earliestStreakScanStart(medications, todayKey), earliestOrphanKey);

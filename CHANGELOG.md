@@ -26,6 +26,14 @@ the issue id and PR number where there are any.
 ## [Unreleased]
 
 ### Added
+- **[mobile]** Insights tab (COR-80): current and best streak, 7- and 30-day
+  adherence, a by-time-of-day breakdown with animated bars, a monthly history
+  calendar with a colour-coded dot per day, and a sheet listing the exact doses
+  for a tapped day. It reads the Today store and the COR-72 engine, so figures
+  match the Today screen. A period with no doses shows "—" instead of 100 %.
+  `createCountedDoseReader` is now exported from `lib/schedule` so the calendar
+  counts exactly what the percentages count. Not yet verified on a device
+  (the 60 fps target is unmeasured). *(COR-80, #37)*
 - **CI (COR-87):** GitHub Actions workflow `.github/workflows/ci.yml` for `mobile/`.
   Runs on pull requests and pushes to `main`, on `ubuntu-24.04`, Node 22 from
   `mobile/.nvmrc` (npm cache, read-only permissions, superseded runs cancelled,

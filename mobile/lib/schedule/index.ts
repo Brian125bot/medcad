@@ -67,7 +67,8 @@ export {
   NO_CONSUMPTION_DAYS,
 } from './supply';
 export { isCalendarEventStale, recommendedFillDate, refreshNextFillDate } from './fill-date';
-export { computeAdherenceAnalytics, MAX_STREAK_LOOKBACK_DAYS } from './analytics';
+export { computeAdherenceAnalytics, createCountedDoseReader, MAX_STREAK_LOOKBACK_DAYS } from './analytics';
+export type { CountedDose } from './analytics';
 export type {
   AdherenceAnalyticsSummary,
   DoseLogEntry,

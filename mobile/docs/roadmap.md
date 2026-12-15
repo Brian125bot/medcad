@@ -70,7 +70,7 @@ Points are Linear estimates. "Done" means closed in Linear.
 
 | Issue | Title | Pts | Status |
 | --- | --- | --- | --- |
-| COR-80 | Insights and adherence streak screen | 3 | Backlog |
+| COR-80 | Insights and adherence streak screen | 3 | In review |
 | COR-81 | Provider-ready health summary PDF | 5 | Backlog |
 | COR-82 | Prescription bottle camera scanner (Vision AI) | 8 | Backlog |
 | COR-83 | Drug–drug interaction safety screener | 5 | Backlog |
