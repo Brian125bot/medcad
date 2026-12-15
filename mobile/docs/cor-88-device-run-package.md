@@ -27,9 +27,10 @@ How the harness works (scenarios, gates, integrity checks, isolation) is in
   `exact-alarm` module); you need a **development build** once for COR-88,
   COR-91 (wizard device QA), and COR-97 (reminder engine device QA). Do bundle-id
   choice and prebuild once, then reuse the install for all three.
-- `app.json` has no `ios.bundleIdentifier` / `android.package`. The first
-  `expo run:*` asks for them (prebuild). Pick the ids you want to keep; that
-  choice is not part of this package.
+- `app.json` sets `ios.bundleIdentifier` and `android.package` to
+  `com.cadencerx.mobile`. The first `expo run:*` prebuilds with those ids;
+  change them in `app.json` before building if your Google Cloud Console
+  OAuth client registers a different Android package.
 - iOS: a Mac with Xcode, phone on a cable, trusted, **Developer Mode** on, a
   signing team selected in Xcode for the generated project.
 - Android: **USB debugging** on; `adb devices` lists the phone as `device`.
