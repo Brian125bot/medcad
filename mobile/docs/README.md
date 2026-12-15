@@ -23,6 +23,7 @@ recorded here.
 | [today-screen.md](today-screen.md) | You touch the Today tab: view model, optimistic store, rollback, gestures, rollover. |
 | [notifications.md](notifications.md) | You touch dose reminders: the post-commit hook, reconciler, planning rules, privacy, channels, and the device checklist (COR-76). |
 | [medication-wizard.md](medication-wizard.md) | You touch the add / edit flow: every field rule, form ⇄ `Medication` mapping, and a checklist for adding a field. |
+| [android-qa-sweep.md](android-qa-sweep.md) | You are about to run device QA on an Android phone: the order of work across COR-88, COR-97, COR-79, COR-91 and COR-80, and how to record results and defects. |
 | [cor-71-plan.md](cor-71-plan.md) | History only. The original storage plan; the as-built layout differs (see its banner). |
 
 The changelog is at the repo root: [`CHANGELOG.md`](../../CHANGELOG.md). The
