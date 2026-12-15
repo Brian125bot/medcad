@@ -28,8 +28,10 @@ modal presentation or the device logs.
   is native code. You need a **development build** once for COR-88, COR-91 and
   COR-97 — bundle-id choice and prebuild once, then reuse the install for all
   three.
-- `app.json` has no `ios.bundleIdentifier` / `android.package`. The first
-  `expo run:*` asks for them (prebuild). Pick the ids you want to keep.
+- `app.json` sets `ios.bundleIdentifier` and `android.package` to
+  `com.cadencerx.mobile`. The first `expo run:*` prebuilds with those ids;
+  change them in `app.json` before building if you register a different
+  Android package with Google.
 - iOS: a Mac with Xcode, phone on a cable, trusted, **Developer Mode** on, a
   signing team selected in Xcode for the generated project.
 - Android: **USB debugging** on; `adb devices` lists the phone as `device`.

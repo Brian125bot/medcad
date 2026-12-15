@@ -54,12 +54,18 @@ the issue id and PR number where there are any.
   change supply leave the stored date alone, dose logging does not recompute it,
   and a sealed `calendarSyncedFillDate` marker flags linked calendar events for
   the calendar-sync ticket. *(COR-94)*
+- **[mobile]** `app.json` now sets `ios.bundleIdentifier` and `android.package`
+  to `com.cadencerx.mobile`. Without an Android package the redirect URI is
+  unknown, so Google sign-in reported `not-configured` on Android however the
+  PKCE exchange was fixed. The Android package must match the Google Cloud
+  Console OAuth client (package name + debug SHA-1); change it here if that
+  differs. *(COR-79, PR #35)*
 
 ### Fixed
 - **[mobile]** Google Calendar sign-in now sends the PKCE `code_verifier` in the
   token exchange, and **Connect** shows a configuration message instead of doing
   nothing when the build has no Google client ids. Not yet verified on a device.
-  *(COR-79, #34)*
+  *(COR-79, #34, PR #35)*
 - **[mobile]** The COR-75 wizard's **+ Add dose time** no longer inserts a
   hard-coded `20:00`. It now picks the first free time (`08:00`, `20:00`,
   `12:00`, … skipping taken times, then any free minute of the day), so
@@ -83,6 +89,15 @@ the issue id and PR number where there are any.
 - **[mobile]** `refillMedication` uses civil `toDateKey` dates (roadmap gap 17)
   and a lost-update-safe `inventoryBaseline`, so a concurrent `logDose` is no
   longer overwritten. *(COR-78)*
+- **[mobile]** The Calendar sync screen now says why a Google sign-in did not
+  happen: a build without client ids, the web build (which has no Google
+  sign-in by design), or the failure class — authorization, network, server or
+  rejected request. A `not-configured` build shows that reason instead of the
+  sync actions, and the branches that could never render are gone. *(COR-79,
+  #34, PR #35)*
+- **[mobile]** The notification boundary specs no longer walk `node_modules`
+  while scanning the tree, so the two whole-tree scans no longer time out on a
+  cold checkout. *(COR-76, PR #35)*
 
 ### Added
 - **[mobile]** COR-91 device-QA harness and run sheet for the COR-75 wizard.
@@ -199,6 +214,10 @@ the issue id and PR number where there are any.
   monospace. *(COR-90 follow-up, PR #15)*
 
 ### Documentation
+- **Documentation** — the roadmap is refreshed against `main` at `47e0573`:
+  COR-78 and COR-94 are Done in code, COR-79 is In progress, the COR-98 /
+  COR-99 residuals are fixed (PR #27), and gaps 15 and 16 are corrected.
+  *(COR-79, PR #35)*
 - **Documentation** — PR #19 (`73345d7`) synced the roadmap, changelog and mobile
   docs to `main` at `aa496fc` (2026-11-05). This entry's follow-up, against
   `7d72238` (PRs #19–#24) and Linear on 2026-11-06, records COR-76 and COR-77 as

@@ -197,8 +197,8 @@ Device testing needs all of these; none are done in the repo:
    users. In Testing mode Google issues short-lived refresh tokens (about a
    week), so expect to reconnect weekly until the app is verified.
 3. Create an **iOS** OAuth client (bundle id) and an **Android** OAuth client
-   (package name + SHA-1). The app has no bundle identifiers yet
-   (`ios.bundleIdentifier` / `android.package` are unset), so set those first.
+   (package name + SHA-1). `app.json` sets both to `com.cadencerx.mobile`;
+   register that exact id, or change `app.json` to match what you register.
 4. Set `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` and
    `EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID` (static dotted access only; Expo
    inlines them). `app.config.ts` adds the iOS reversed-client-id scheme

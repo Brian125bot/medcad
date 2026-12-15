@@ -14,6 +14,7 @@ import type { CalendarAuthStatus } from './ports';
 
 export type { CalendarSyncProgress, CalendarSyncState, CalendarSyncStatus, DisconnectResult } from './engine';
 export type { CalendarAuthStatus } from './ports';
+export { connectErrorMessage, connectOutcomeMessage } from './connect-outcome';
 export { PREF_CALENDAR_SHOW_MEDICATION_NAMES, PREF_CALENDAR_SYNC_ENABLED, readCalendarSyncSettings } from './settings';
 export type { CalendarSyncSettings } from './settings';
 

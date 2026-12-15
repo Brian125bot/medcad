@@ -13,7 +13,10 @@ should be updated.
 > (COR-88 storage numbers, COR-91 wizard, COR-97 reminders). The Linear project
 > is **In Progress**. M1 and M2 are code-complete apart from that device
 > verification; M3 is code-complete for COR-76 and COR-77, with device QA in
-> progress and two residuals filed (COR-98, COR-99). M4–M6 have not started.
+> progress (the COR-98 and COR-99 residuals are fixed in PR #27). M4 is in
+> progress: the Cabinet (COR-78) and Google Calendar sync (COR-79) are built
+> and tested under Node, and neither has run on a device. M5–M6 have not
+> started.
 > CI (COR-87) is the mobile-only GitHub Actions workflow
 > (`.github/workflows/ci.yml`, `ubuntu-24.04`, Node 22, `engines` `>=22.13`).
 > It does not record device numbers. PR #17 was closed unmerged; this workflow
@@ -53,15 +56,15 @@ Points are Linear estimates. "Done" means closed in Linear.
 | COR-76 | Native background alarm and notification engine | 5 | **Done** (code) | PR #20 (`5953af3`), 2026-11-06. Post-commit repository events drive one reconciler; [notifications.md](notifications.md). Device QA is COR-97. The local `modules/exact-alarm` module is unbuilt until the first development build |
 | COR-77 | Interactive lock-screen notification actions | 5 | **Done** (code) | PR #22 (`828b295`) and remediation PR #23 (`7929a42`), 2026-11-06. Take / Snooze 15m / Skip; device checklist in [notifications.md](notifications.md), covered by COR-97 |
 | COR-97 | Device QA of the COR-76 reminder engine on iOS and Android | 1 | **In Progress** | Checklist in [notifications.md](notifications.md). Same development build as COR-88 and COR-91. No device evidence yet |
-| COR-98 | Cancel `cx.dose.*` when notification permission is revoked | – | Backlog | Filed 2026-11-06. On `7d72238`, permission denied reports `scheduledCount: 0` without cancelling already scheduled `cx.dose.*` entries |
-| COR-99 | Do not attach dose actions to sentinel or window-end reminders | – | Backlog | Filed 2026-11-06. On `7d72238`, `expo-scheduler` defaults `categoryIdentifier` to `dose_reminder`, and `hashReminderContent` omits it, so sentinels can show Take / Snooze / Skip |
+| COR-98 | Cancel `cx.dose.*` when notification permission is revoked | – | Done (PR #27, `ad54824f`) | Permission denied now cancels the dose and refill namespaces and refreshes the badge, so the OS matches `scheduledCount: 0` |
+| COR-99 | Do not attach dose actions to sentinel or window-end reminders | – | Done (PR #27, `ad54824f`) | Only dose reminders set `categoryIdentifier`, and `hashReminderContent` includes it, so sentinels no longer show Take / Snooze / Skip |
 
 ### M4 — Cabinet, refills and calendar sync
 
 | Issue | Title | Pts | Status |
 | --- | --- | --- | --- |
-| COR-78 | Cabinet inventory management and low-stock alerts | 3 | In review |
-| COR-79 | Mobile Google Calendar refill sync | 3 | In review |
+| COR-78 | Cabinet inventory management and low-stock alerts | 3 | Done (code) — PR #28 | Inventory, refills and low-stock alerts are built and tested under Node; not device-tested |
+| COR-79 | Mobile Google Calendar refill sync | 3 | In progress — PRs #30, #31, #35 | The sync engine, Google sign-in (PKCE) and the screens are built and tested under Node. Physical iOS + Android OAuth evidence is outstanding ([#34](https://github.com/Brian125bot/medcad/issues/34)) |
 
 ### M5 — Analytics and clinical tools
 
@@ -123,19 +126,20 @@ that are not recorded here.
 
 1. **COR-91 / COR-88 / COR-97 on-device** — COR-90 unblocked bundling. One
    development build covers storage numbers, wizard QA and the reminder
-   checklist. COR-88 and COR-97 are In Progress; COR-91 is still Backlog.
+   checklist. COR-88, COR-91 and COR-97 are all In Progress.
 2. **Device QA of COR-74 (Today)** — gestures, haptics, ring and layout have
    only been type-checked.
 3. ~~**COR-93**~~ — done (PR #18): orphan logs keep a `slotSnapshot` and count
    as history; Today shows current slots only.
 4. ~~**COR-76 / COR-77**~~ — Done in code (PRs #20, #22, #23). The acceptance
    checklist ([notifications.md](notifications.md#device-acceptance-checklist))
-   is COR-97. Filed residuals: COR-98 (permission revoke does not cancel
+   is COR-97. The filed residuals COR-98 (permission revoke does not cancel
    `cx.dose.*`) and COR-99 (sentinel / window-end still get the dose action
-   category). `expo-notifications` and the local `exact-alarm` module are
-   native, so the checklist needs the same development build as item 1.
-5. ~~**COR-94**~~ — in review: pure functions, no device. It lands the fill-date
-   refresh and staleness marker before COR-79 (calendar sync).
+   category) are fixed in PR #27. `expo-notifications` and the local
+   `exact-alarm` module are native, so the checklist needs the same
+   development build as item 1.
+5. ~~**COR-94**~~ — Done in code (PR #29): pure functions, no device. It lands
+   the fill-date refresh and staleness marker before COR-79 (calendar sync).
 
 ## Known gaps and sharp edges
 
@@ -157,8 +161,8 @@ running it on 2026-10-16. "Untracked" means no Linear issue exists for it yet.
 | 12 | `mobile/` isn't self-contained | Two parity specs import the web module at the repo root, so they fail if `mobile/` is checked out alone | [architecture.md](architecture.md#8-relationship-to-the-web-prototype) | Untracked |
 | 13 | Legacy duplication in the domain module | Web-parity copies of schedule helpers (and duplicate `buildDoseKey` / `toDateKey`) sit beside the hardened `lib/schedule` versions | [architecture.md](architecture.md#7-legacy-duplication) | Untracked |
 | 14 | Scaffold leftovers | `app/modal.tsx`, `EditScreenInfo`, the Themed components and the dev-only Theme tab (`app/(tabs)/two.tsx`) are template code. The scaffold tabs were replaced in COR-73 | [architecture.md](architecture.md#2-module-map) | Untracked |
-| 15 | `app.json` has no `ios.bundleIdentifier` / `android.package` | EAS builds and store submission need them | `mobile/app.json` | Untracked (release work, COR-87) |
-| 16 | No component tests; the 100 % coverage gate covers `lib/schedule`, `lib/wizard`, `lib/today`, `lib/notifications` (not the Expo adapters), and `lib/storage/{benchmark-access,database-file-scan,device-benchmark,diagnostics}.ts` | UI regressions are caught only by hand. The rest of storage (repository, mappers, vault) has tests but no coverage threshold | [development.md](development.md#testing) | Untracked |
+| 15 | ~~`app.json` has no `ios.bundleIdentifier` / `android.package`~~ **Set** | Both are `com.cadencerx.mobile`. The Android package must match the Google Cloud Console OAuth client (package name + debug SHA-1); change it here if that differs | `mobile/app.json` | COR-79 (release work, COR-87) |
+| 16 | No component tests; the 100 % coverage gate covers `lib/schedule`, `lib/wizard`, `lib/today`, `lib/notifications`, `lib/calendar` (not the Expo adapters), and `lib/storage/{benchmark-access,database-file-scan,device-benchmark,diagnostics}.ts` | UI regressions are caught only by hand. The rest of storage (repository, mappers, vault) has tests but no coverage threshold | [development.md](development.md#testing) | Untracked |
 | 17 | ~~UTC date slicing in the repository~~ **Fixed** | `refillMedication` now takes `todayKey` and sets `lastRefilledAt` from it; both demo-seeding fallbacks use `toDateKey(new Date())` instead of `toISOString().slice(0, 10)`. Guarded by the civil-date boundary spec | `lib/storage/context.ts` | COR-78 |
 
 ## Where the web prototype fits
