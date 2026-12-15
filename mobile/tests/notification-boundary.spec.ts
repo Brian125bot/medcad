@@ -8,8 +8,14 @@ import { describe, expect, it } from 'vitest';
 
 const ROOT = join(__dirname, '..');
 
+// The boundary rules are about this project's source. Reading node_modules
+// made the two whole-tree scans below time out on a cold checkout, so the
+// heavy directories are skipped while walking rather than filtered after.
+const IGNORED_DIRS = new Set(['node_modules', '.expo', 'dist', 'coverage']);
+
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
+    if (IGNORED_DIRS.has(name)) return [];
     const path = join(dir, name);
     if (statSync(path).isDirectory()) return sourceFiles(path);
     return /\.(ts|tsx|js|jsx)$/.test(name) ? [path] : [];
