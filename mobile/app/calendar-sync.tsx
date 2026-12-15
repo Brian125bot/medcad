@@ -1,11 +1,13 @@
 import { Stack } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Alert, Pressable, ScrollView, Switch, Text, View } from "react-native";
+import { ActivityIndicator, Alert, Platform, Pressable, ScrollView, Switch, Text, View } from "react-native";
 
 import { BulkSyncModal } from "@/components/calendar-sync/BulkSyncModal";
 import { cadenceTokens } from "@/constants/theme";
 import {
   connectCalendar,
+  connectErrorMessage,
+  connectOutcomeMessage,
   disconnect,
   PREF_CALENDAR_SHOW_MEDICATION_NAMES,
   PREF_CALENDAR_SYNC_ENABLED,
@@ -26,8 +28,6 @@ const STATE_MESSAGE: Record<CalendarSyncStatus["state"], string> = {
   error: "Sync hit an error. It retries on the next change.",
   ok: "Refill events are up to date.",
 };
-
-const NOT_CONFIGURED_HELP = "This build has no Google sign-in configured. Add the Google client ids to enable calendar sync.";
 
 const CONNECTABLE = new Set<CalendarSyncStatus["state"]>(["disabled", "signed-out", "reauth-required"]);
 
@@ -74,10 +74,16 @@ export default function CalendarSyncScreen() {
     setError(null);
     try {
       const result = await connectCalendar();
-      if (result === "connected") await setPreference(PREF_CALENDAR_SYNC_ENABLED, true);
-      else if (result === "not-configured") setError(NOT_CONFIGURED_HELP);
-    } catch {
-      setError("Could not connect to Google. Please try again.");
+      if (result === "connected") {
+        await setPreference(PREF_CALENDAR_SYNC_ENABLED, true);
+        return;
+      }
+      // A build without Google client ids cannot connect: say so instead of
+      // leaving the button looking inert.
+      const message = connectOutcomeMessage(result, Platform.OS);
+      if (message) setError(message);
+    } catch (thrown) {
+      setError(connectErrorMessage(thrown) ?? "Could not connect to Google. Please try again.");
     } finally {
       setBusy(false);
     }
@@ -145,26 +151,27 @@ export default function CalendarSyncScreen() {
 
         {CONNECTABLE.has(status.state) ? (
           <View className="mx-5 mt-4 rounded-xl bg-white px-4 py-3">
-            {status.state === "not-configured" ? (
-              <Text className="text-sm text-slate-500">{NOT_CONFIGURED_HELP}</Text>
-            ) : null}
             <Pressable
               testID="calendar-sync-connect"
               accessibilityRole="button"
               accessibilityLabel={status.state === "reauth-required" ? "Reconnect Google Calendar" : "Connect Google Calendar"}
-              accessibilityState={{ disabled: busy || status.state === "not-configured" }}
-              disabled={busy || status.state === "not-configured"}
+              accessibilityState={{ disabled: busy }}
+              disabled={busy}
               onPress={() => void onConnect()}
-              className={`mt-2 rounded-xl px-4 py-2.5 ${busy || status.state === "not-configured" ? "bg-slate-200" : "bg-cadence-accent"}`}
+              className={`rounded-xl px-4 py-2.5 ${busy ? "bg-slate-200" : "bg-cadence-accent"}`}
             >
               {busy ? (
                 <ActivityIndicator color="#ffffff" />
               ) : (
-                <Text className={`text-center text-sm font-semibold ${busy || status.state === "not-configured" ? "text-slate-500" : "text-white"}`}>
+                <Text className={`text-center text-sm font-semibold ${busy ? "text-slate-500" : "text-white"}`}>
                   {status.state === "reauth-required" ? "Reconnect" : "Connect"}
                 </Text>
               )}
             </Pressable>
+          </View>
+        ) : status.state === "not-configured" ? (
+          <View className="mx-5 mt-4 rounded-xl bg-white px-4 py-3">
+            <Text className="text-sm text-slate-700">{connectOutcomeMessage("not-configured", Platform.OS)}</Text>
           </View>
         ) : (
           <View className="mx-5 mt-4 rounded-xl bg-white px-4 py-3">
