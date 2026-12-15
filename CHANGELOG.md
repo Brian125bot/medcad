@@ -222,6 +222,9 @@ the issue id and PR number where there are any.
   monospace. *(COR-90 follow-up, PR #15)*
 
 ### Documentation
+- **[mobile]** `mobile/docs/android-qa-sweep.md`: one ordered Android device pass
+  across COR-88, COR-97, COR-79, COR-91 and COR-80, with how to record results
+  and file defects. No device results exist yet. *(#38)*
 - **Documentation** — the roadmap is refreshed against `main` at `47e0573`:
   COR-78 and COR-94 are Done in code, COR-79 is In progress, the COR-98 /
   COR-99 residuals are fixed (PR #27), and gaps 15 and 16 are corrected.
