@@ -27,6 +27,8 @@ const STATE_MESSAGE: Record<CalendarSyncStatus["state"], string> = {
   ok: "Refill events are up to date.",
 };
 
+const NOT_CONFIGURED_HELP = "This build has no Google sign-in configured. Add the Google client ids to enable calendar sync.";
+
 const CONNECTABLE = new Set<CalendarSyncStatus["state"]>(["disabled", "signed-out", "reauth-required"]);
 
 /**
@@ -73,6 +75,7 @@ export default function CalendarSyncScreen() {
     try {
       const result = await connectCalendar();
       if (result === "connected") await setPreference(PREF_CALENDAR_SYNC_ENABLED, true);
+      else if (result === "not-configured") setError(NOT_CONFIGURED_HELP);
     } catch {
       setError("Could not connect to Google. Please try again.");
     } finally {
@@ -143,9 +146,7 @@ export default function CalendarSyncScreen() {
         {CONNECTABLE.has(status.state) ? (
           <View className="mx-5 mt-4 rounded-xl bg-white px-4 py-3">
             {status.state === "not-configured" ? (
-              <Text className="text-sm text-slate-500">
-                This build has no Google sign-in configured. Add the Google client ids to enable calendar sync.
-              </Text>
+              <Text className="text-sm text-slate-500">{NOT_CONFIGURED_HELP}</Text>
             ) : null}
             <Pressable
               testID="calendar-sync-connect"

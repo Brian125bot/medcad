@@ -83,9 +83,12 @@ export class GoogleCalendarAuth implements AuthPort, AccountStatePort {
     const outcome = mapAuthSessionResult(result);
     if (outcome.kind === 'cancelled') return this.getStatus();
     if (outcome.kind === 'failed') throw new CalendarAuthError();
+    // Google rejects a PKCE code exchange without the verifier matching this request's challenge.
+    const { codeVerifier } = request;
+    if (!codeVerifier) throw new CalendarAuthError();
     const existing = await this.read(KEY_REFRESH_TOKEN);
     const token = await exchangeCodeAsync(
-      { clientId: platform.clientId, redirectUri: platform.redirectUri, code: outcome.code },
+      { clientId: platform.clientId, redirectUri: platform.redirectUri, code: outcome.code, extraParams: { code_verifier: codeVerifier } },
       { tokenEndpoint: GOOGLE_AUTH_ENDPOINTS.tokenEndpoint },
     );
     const stored = tokenResponseToStore(token, this.now(), existing);

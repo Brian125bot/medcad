@@ -56,6 +56,10 @@ the issue id and PR number where there are any.
   the calendar-sync ticket. *(COR-94)*
 
 ### Fixed
+- **[mobile]** Google Calendar sign-in now sends the PKCE `code_verifier` in the
+  token exchange, and **Connect** shows a configuration message instead of doing
+  nothing when the build has no Google client ids. Not yet verified on a device.
+  *(COR-79, #34)*
 - **[mobile]** The COR-75 wizard's **+ Add dose time** no longer inserts a
   hard-coded `20:00`. It now picks the first free time (`08:00`, `20:00`,
   `12:00`, … skipping taken times, then any free minute of the day), so
